@@ -154,7 +154,6 @@ export default function Chatbox({
                   {msg.sender === 'admin' ? 'A' : 'AI'}
                 </div>
                 <div className="message-body">
-                  <div className="message-sender">{msg.sender === 'admin' ? 'Admin' : 'Arunika AI'}</div>
                   <div className="message-content" style={{ whiteSpace: 'pre-wrap' }}>
                     {msg.sender === 'assistant'
                       ? renderMarkdown(displayText)
@@ -229,7 +228,6 @@ export default function Chatbox({
           <div className="message-row assistant-message">
             <div className="message-avatar">AI</div>
             <div className="message-body">
-              <div className="message-sender">Arunika AI</div>
               <div className="thinking-indicator">
                 <div className="thinking-dots">
                   <span /><span /><span />
