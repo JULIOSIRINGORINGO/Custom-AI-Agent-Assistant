@@ -12,10 +12,6 @@ export default function Header({
   return (
     <header className="app-header">
       <div className="header-left">
-        <div className="header-model-badge">
-          <span className="dot" />
-          Arunika AI v4.0
-        </div>
       </div>
 
       <div className="header-right">

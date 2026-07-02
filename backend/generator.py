@@ -123,8 +123,31 @@ def _generate_out_of_context_reply() -> str:
 
 
 def _generate_chat_reply(raw_text: str) -> str:
-    """Generate friendly chat response."""
+    """Generate friendly chat response or ask for clarification if input is unclear/gibberish."""
+    raw_upper = raw_text.upper().strip()
+    
+    # Check if greeting keywords exist
+    has_greeting_text = any(k in raw_upper for k in [
+        "HALO", "HELO", "HI", "SELAMAT", "PAGI", "SIANG", "SORE", "MALAM", "ASSALAMU", "P", "TEST", "TES"
+    ])
+    
+    # Detect honorifics
     greeting, honorific = _detect_greeting_and_honorific(raw_text)
+    
+    # Check for other action/system keywords
+    has_action_keywords = any(k in raw_upper for k in [
+        "PESAN", "TANYA", "LIHAT", "RIWAYAT", "METRIK", "AKURASI", "HELP", "BANTUAN", "KOREKSI", "MEREK", "WARNA"
+    ])
+    
+    if not has_greeting_text and not has_action_keywords:
+        # User input is probably unclear/gibberish (e.g. "blabla", "blablabla", "123", etc.)
+        unclear_responses = [
+            f"Maaf{honorific}, detail pesanannya kurang jelas. Apakah Kakak ingin menginput pesanan garment baru? Silakan infokan nama merek, warna, dan rincian ukurannya ya. 😊",
+            f"Hmm, sepertinya detail pesanannya kurang spesifik Kak. Bisa diinfokan nama merek pakaian, warna, dan rincian ukurannya? Contoh: **NSA Premium Hitam M 2, L 3**.",
+            f"Maaf Kak, saya belum memahami pesan Anda. Apakah Anda ingin menginput pesanan garment? Silakan kirimkan format rincian pesanan yang ingin diproses ya. Contoh: **Gildan Softstyle Navy S 2, M 3**."
+        ]
+        return random.choice(unclear_responses)
+
     name_str = f"{greeting}{honorific}!"
     
     responses = [

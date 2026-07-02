@@ -30,6 +30,7 @@ export default function Sidebar({
   onOpenInsights?: () => void;
   isLoggedIn?: boolean;
   onLogin?: () => void;
+  onLogout?: () => void;
 }) {
 
   return (
