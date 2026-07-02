@@ -123,6 +123,15 @@ def init_db():
             ("RABU", "RABU", "noise"),
             ("KAMIS", "KAMIS", "noise"),
             ("SECEPATNYA", "SECEPATNYA", "noise"),
+            ("HALO", "HALO", "noise"),
+            ("HALLO", "HALLO", "noise"),
+            ("HELO", "HELO", "noise"),
+            ("HI", "HI", "noise"),
+            ("HAY", "HAY", "noise"),
+            ("OI", "OI", "noise"),
+            ("TEST", "TEST", "noise"),
+            ("TES", "TES", "noise"),
+            ("PING", "PING", "noise"),
         ]
         
         all_terms = colors + sizes + noise_words

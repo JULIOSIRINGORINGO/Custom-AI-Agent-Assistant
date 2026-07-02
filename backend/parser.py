@@ -56,7 +56,8 @@ DEFAULT_SIZES = {
 DEFAULT_NOISE = {
     "BANG", "KAK", "INI", "ORDERAN", "UNTUK", "BESOK", "YA", "TOLONG",
     "KALAU", "BISA", "DIPROSES", "DULUAN", "TERIMA", "KASIH", "DONG", "AJA",
-    "PAGI", "SIANG", "SORE", "MALAM", "GAN", "SIS", "MIN", "ADMIN", "ORDER"
+    "PAGI", "SIANG", "SORE", "MALAM", "GAN", "SIS", "MIN", "ADMIN", "ORDER",
+    "HALO", "HALLO", "HELO", "HI", "HAY", "OI", "TEST", "TES", "PING"
 }
 
 SIZE_REGEX_STR = r"(?:S|M|L|XL|XXL|2XL|3XL|4XL|5XL)"
