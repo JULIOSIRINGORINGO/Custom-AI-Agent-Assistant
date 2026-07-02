@@ -127,22 +127,14 @@ def _generate_chat_reply(raw_text: str) -> str:
     greeting, honorific = _detect_greeting_and_honorific(raw_text)
     name_str = f"{greeting}{honorific}!"
     
-    openers = [
-        f"{name_str} Ada pesanan garment yang bisa saya bantu rekap dan rapikan hari ini? 📋",
-        f"{name_str} 👋 Saya siap membantu memproses pesanan garment Anda!",
+    responses = [
+        f"{name_str} Ada rincian pesanan garment yang bisa saya bantu catat hari ini? 📋",
+        f"{name_str} 👋 Saya siap membantu memproses pesanan Anda. Silakan kirimkan detail pesanan atau tanyakan data pesanan yang ada.",
+        f"{name_str} Silakan kirimkan detail pesanan pakaian Anda, dan saya akan merekapnya ke Kanvas. 🚀"
     ]
     
-    instructions = [
-        (
-            "Silakan kirimkan rincian pesanan Anda. Anda dapat menuliskan detail pesanan secara bebas maupun menggunakan format seperti contoh berikut:\n\n"
-            "```\n"
-            "NSA PREMIUM BLACK S1 M5 L6\n"
-            "```\n"
-            "Sistem AI akan secara otomatis mengekstrak merek, warna, ukuran, dan jumlah pesanan."
-        )
-    ]
-    
-    return f"{random.choice(openers)}\n\n{instructions[0]}"
+    return random.choice(responses)
+
 
 
 def _generate_order_reply(
