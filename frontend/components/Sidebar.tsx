@@ -16,7 +16,9 @@ export default function Sidebar({
   onSelectSession,
   onNewSession,
   toggleSidebar,
-  onOpenInsights
+  onOpenInsights,
+  isLoggedIn,
+  onLogin
 }: {
   isCollapsed: boolean;
   sessions: Session[];
@@ -25,8 +27,9 @@ export default function Sidebar({
   onNewSession: () => void;
   toggleSidebar?: () => void;
   onOpenInsights?: () => void;
+  isLoggedIn?: boolean;
+  onLogin?: () => void;
 }) {
-
 
   return (
     <aside className={`sidebar ${isCollapsed ? 'collapsed' : ''}`} style={{ height: '100vh' }}>
@@ -77,27 +80,38 @@ export default function Sidebar({
 
       <div className="sidebar-divider" />
       
-      <div className="sidebar-section-title">Riwayat Pesanan</div>
-      <ul className="session-list">
-        {sessions.length === 0 ? (
-          <li className="loading-placeholder">Belum ada riwayat</li>
-        ) : (
-          sessions.map(s => (
-            <li 
-              key={s.id} 
-              className={`session-item ${activeSessionId === s.id ? 'active' : ''}`}
-              onClick={() => onSelectSession(s.id)}
-            >
-              <div className="session-title">{s.title || `Pesanan #${s.id}`}</div>
-              <div className="session-meta">
-                <span>{s.total_qty} pcs</span>
-                <span>{new Date(s.created_at).toLocaleDateString()}</span>
-              </div>
-            </li>
-          ))
-        )}
-      </ul>
-
+      {isLoggedIn ? (
+        <>
+          <div className="sidebar-section-title">Riwayat Pesanan</div>
+          <ul className="session-list">
+            {sessions.length === 0 ? (
+              <li className="loading-placeholder">Belum ada riwayat</li>
+            ) : (
+              sessions.map(s => (
+                <li 
+                  key={s.id} 
+                  className={`session-item ${activeSessionId === s.id ? 'active' : ''}`}
+                  onClick={() => onSelectSession(s.id)}
+                >
+                  <div className="session-title">{s.title || `Pesanan #${s.id}`}</div>
+                  <div className="session-meta">
+                    <span>{s.total_qty} pcs</span>
+                    <span>{new Date(s.created_at).toLocaleDateString()}</span>
+                  </div>
+                </li>
+              ))
+            )}
+          </ul>
+        </>
+      ) : (
+        !isCollapsed && (
+          <div className="login-promo-card">
+            <h3>Personalisasi rekap Anda</h3>
+            <p>Masuk log untuk melihat riwayat pesanan tersimpan, serta mengakses analisis dan data kanvas secara lengkap.</p>
+            <button className="login-promo-btn" onClick={onLogin}>Masuk</button>
+          </div>
+        )
+      )}
 
     </aside>
   );

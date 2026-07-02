@@ -32,6 +32,7 @@ export default function Home() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [outputData, setOutputData] = useState<any>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   const toggleSidebar = () => {
     setIsSidebarCollapsed(!isSidebarCollapsed);
@@ -259,10 +260,18 @@ export default function Home() {
         onNewSession={handleNewSession}
         toggleSidebar={toggleSidebar}
         onOpenInsights={() => setIsInsightsOpen(true)}
+        isLoggedIn={isLoggedIn}
+        onLogin={() => setIsLoggedIn(true)}
       />
 
       <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
-        <Header toggleSidebar={toggleSidebar} isCollapsed={isSidebarCollapsed} />
+        <Header 
+          toggleSidebar={toggleSidebar} 
+          isCollapsed={isSidebarCollapsed} 
+          isLoggedIn={isLoggedIn}
+          onLogin={() => setIsLoggedIn(true)}
+          onLogout={() => setIsLoggedIn(false)}
+        />
 
         <div className="main-layout" style={{ height: 'calc(100vh - 56px)', width: '100%' }}>
           {isInsightsOpen ? (

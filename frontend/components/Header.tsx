@@ -1,6 +1,18 @@
 'use client';
 
-export default function Header({ toggleSidebar, isCollapsed }: { toggleSidebar: () => void; isCollapsed: boolean }) {
+export default function Header({
+  toggleSidebar,
+  isCollapsed,
+  isLoggedIn,
+  onLogin,
+  onLogout
+}: {
+  toggleSidebar: () => void;
+  isCollapsed: boolean;
+  isLoggedIn?: boolean;
+  onLogin?: () => void;
+  onLogout?: () => void;
+}) {
   return (
     <header className="app-header">
       <div className="header-left">
@@ -11,8 +23,14 @@ export default function Header({ toggleSidebar, isCollapsed }: { toggleSidebar: 
       </div>
 
       <div className="header-right">
-        <button className="header-btn header-btn-primary">Masuk</button>
-        <button className="header-btn header-btn-secondary">Daftar</button>
+        {isLoggedIn ? (
+          <button className="header-btn header-btn-secondary" onClick={onLogout}>Keluar</button>
+        ) : (
+          <>
+            <button className="header-btn header-btn-primary" onClick={onLogin}>Masuk</button>
+            <button className="header-btn header-btn-secondary" onClick={onLogin}>Daftar</button>
+          </>
+        )}
       </div>
     </header>
   );
