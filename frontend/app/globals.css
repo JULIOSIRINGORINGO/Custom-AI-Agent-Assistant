@@ -1637,8 +1637,8 @@ body {
     background: #fdfdfd;
     border: 1px solid var(--border-color);
     border-radius: var(--radius-md);
-    padding: 16px 18px;
-    margin: 16px;
+    padding: 14px 16px;
+    margin: 0;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -1678,5 +1678,69 @@ body {
 .login-promo-btn:hover {
     background: var(--bg-tertiary);
     border-color: var(--text-primary);
+}
+
+/* Sidebar Profile Card */
+.sidebar-profile-card {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 6px 4px;
+    width: 100%;
+    background: transparent;
+}
+
+.profile-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.profile-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.82rem;
+    font-weight: 700;
+}
+
+.profile-details {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+}
+
+.profile-name {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--text-primary);
+}
+
+.profile-role {
+    font-size: 0.68rem;
+    color: var(--text-muted);
+}
+
+.sidebar-profile-card .logout-btn {
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    color: var(--text-muted);
+    padding: 6px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s ease;
+}
+
+.sidebar-profile-card .logout-btn:hover {
+    background: var(--bg-tertiary);
+    color: var(--error);
 }
 

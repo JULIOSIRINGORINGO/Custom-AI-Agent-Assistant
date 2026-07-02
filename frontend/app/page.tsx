@@ -262,15 +262,14 @@ export default function Home() {
         onOpenInsights={() => setIsInsightsOpen(true)}
         isLoggedIn={isLoggedIn}
         onLogin={() => setIsLoggedIn(true)}
+        onLogout={() => setIsLoggedIn(false)}
       />
 
       <div style={{ display: 'flex', flexDirection: 'column', flex: 1, minWidth: 0 }}>
         <Header 
           toggleSidebar={toggleSidebar} 
           isCollapsed={isSidebarCollapsed} 
-          isLoggedIn={isLoggedIn}
-          onLogin={() => setIsLoggedIn(true)}
-          onLogout={() => setIsLoggedIn(false)}
+          onToggleCanvas={() => setIsCanvasOpen(!isCanvasOpen)}
         />
 
         <div className="main-layout" style={{ height: 'calc(100vh - 56px)', width: '100%' }}>

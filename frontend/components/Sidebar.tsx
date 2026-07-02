@@ -18,7 +18,8 @@ export default function Sidebar({
   toggleSidebar,
   onOpenInsights,
   isLoggedIn,
-  onLogin
+  onLogin,
+  onLogout
 }: {
   isCollapsed: boolean;
   sessions: Session[];
@@ -80,7 +81,7 @@ export default function Sidebar({
 
       <div className="sidebar-divider" />
       
-      {isLoggedIn ? (
+      {isLoggedIn && (
         <>
           <div className="sidebar-section-title">Riwayat Pesanan</div>
           <ul className="session-list">
@@ -103,15 +104,36 @@ export default function Sidebar({
             )}
           </ul>
         </>
-      ) : (
-        !isCollapsed && (
-          <div className="login-promo-card">
-            <h3>Personalisasi rekap Anda</h3>
-            <p>Masuk log untuk melihat riwayat pesanan tersimpan, serta mengakses analisis dan data kanvas secara lengkap.</p>
-            <button className="login-promo-btn" onClick={onLogin}>Masuk</button>
-          </div>
-        )
       )}
+
+      <div className="sidebar-bottom">
+        {isLoggedIn ? (
+          <div className="sidebar-profile-card">
+            <div className="profile-info">
+              <div className="profile-avatar">A</div>
+              <div className="profile-details">
+                <span className="profile-name">Admin</span>
+                <span className="profile-role">Admin Utama</span>
+              </div>
+            </div>
+            <button className="logout-btn" onClick={onLogout} title="Keluar">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+                <polyline points="16 17 21 12 16 7" />
+                <line x1="21" y1="12" x2="9" y2="12" />
+              </svg>
+            </button>
+          </div>
+        ) : (
+          !isCollapsed && (
+            <div className="login-promo-card">
+              <h3>Personalisasi rekap Anda</h3>
+              <p>Masuk log untuk melihat riwayat pesanan tersimpan, serta mengakses analisis dan data kanvas secara lengkap.</p>
+              <button className="login-promo-btn" onClick={onLogin}>Masuk</button>
+            </div>
+          )
+        )}
+      </div>
 
     </aside>
   );
