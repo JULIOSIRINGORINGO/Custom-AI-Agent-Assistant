@@ -106,17 +106,19 @@ def _generate_explanation_reply() -> str:
 
 
 def _generate_out_of_context_reply() -> str:
-    """Generate reply for out-of-context messages."""
+    """Generate reply for out-of-context messages, explaining the AI's function."""
     responses = [
         (
-            "Mohon maaf, pesan tersebut berada di luar konteks administrasi pesanan garment. 🤔\n\n"
-            "Sebagai **Arunika AI**, saya dioptimalkan untuk memproses pesanan pakaian. "
-            "Silakan kirimkan detail pesanan Anda, contoh:\n\n"
-            "```\nNSA PREMIUM BLACK S1 M5 L6\n```"
+            "Mohon maaf Kak, pesan tersebut berada di luar konteks administrasi pesanan garment. 🤔\n\n"
+            "Fungsi utama saya di sini adalah membantu Kakak mencatat, menghitung, dan merapikan pesanan pakaian secara otomatis. "
+            "Kakak cukup mengetikkan rincian pesanan (seperti nama merek, warna pakaian, dan rincian ukuran), "
+            "lalu saya akan secara otomatis mengekstrak data tersebut dan memasukkannya ke panel **Kanvas** di sebelah kanan agar rapi dan siap disalin. 😊"
         ),
         (
-            "Hmm, saya tidak dapat memproses pesan tersebut karena di luar domain pesanan garment. 😅\n\n"
-            "Coba kirimkan pesanan dengan format seperti: **GILDAN SOFTSTYLE NAVY S2 M3 L4 XL5**"
+            "Hmm, saya belum bisa memproses pesan di luar topik garment Kak. 😅\n\n"
+            "Fungsi saya adalah mempermudah pencatatan pesanan baju/kaos Kakak secara otomatis ke dalam data Kanvas. "
+            "Kakak cukup mengirimkan rincian pesanan yang berisi nama merek, warna, serta ukuran dan jumlahnya (misalnya: *NSA Premium Hitam M 2, L 3*), "
+            "dan saya akan langsung menghitung total kuantitas serta merapikan datanya untuk Kakak!"
         )
     ]
     return random.choice(responses)
@@ -126,8 +128,11 @@ def _generate_chat_reply(raw_text: str) -> str:
     """Generate friendly chat response or ask for clarification if input is unclear/gibberish."""
     raw_upper = raw_text.upper().strip()
     
-    # Check if greeting keywords exist
-    has_greeting_text = any(k in raw_upper for k in [
+    # Tokenize input into alphanumeric words for exact word checks
+    words = set(re.findall(r"\b\w+\b", raw_upper))
+    
+    # Check if greeting keywords exist as whole words
+    has_greeting_text = any(k in words for k in [
         "HALO", "HELO", "HI", "SELAMAT", "PAGI", "SIANG", "SORE", "MALAM", "ASSALAMU", "P", "TEST", "TES"
     ])
     
