@@ -26,18 +26,7 @@ export default function Sidebar({
   toggleSidebar?: () => void;
   onOpenInsights?: () => void;
 }) {
-  const [accuracy, setAccuracy] = useState<number | null>(null);
 
-  useEffect(() => {
-    fetch('http://localhost:8000/api/ml-stats')
-      .then(res => res.json())
-      .then(data => {
-        if (data && typeof data.accuracy_percentage === 'number') {
-          setAccuracy(data.accuracy_percentage);
-        }
-      })
-      .catch(() => {});
-  }, [sessions]); // Re-fetch when sessions change (after new orders)
 
   return (
     <aside className={`sidebar ${isCollapsed ? 'collapsed' : ''}`} style={{ height: '100vh' }}>
@@ -109,26 +98,7 @@ export default function Sidebar({
         )}
       </ul>
 
-      {/* AI Status Card */}
-      <div className="sidebar-bottom">
-        <div className="ai-status-card">
-          <div className="ai-status-header">
-            <span className="ai-status-dot" />
-            <span className="hide-on-collapse">AI Engine Active</span>
-          </div>
-          <div className="ai-status-text hide-on-collapse">
-            {accuracy !== null 
-              ? `Akurasi model: ${accuracy}%` 
-              : 'Memuat status AI...'
-            }
-          </div>
-          {accuracy !== null && (
-            <div className="ai-accuracy-bar hide-on-collapse">
-              <div className="ai-accuracy-fill" style={{ width: `${accuracy}%` }} />
-            </div>
-          )}
-        </div>
-      </div>
+
     </aside>
   );
 }

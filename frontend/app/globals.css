@@ -21,15 +21,15 @@
     
     --border-color: #e3e3e3;
     --border-accent: #c5c5d2;
-    --border-glow: rgba(16, 163, 127, 0.3);
+    --border-glow: rgba(79, 70, 229, 0.3);
     
     /* AI Accent Colors */
-    --primary: #10a37f;
-    --primary-hover: #1a7f64;
-    --primary-glow: rgba(16, 163, 127, 0.08);
-    --primary-glow-strong: rgba(16, 163, 127, 0.2);
+    --primary: #4f46e5;
+    --primary-hover: #4338ca;
+    --primary-glow: rgba(79, 70, 229, 0.08);
+    --primary-glow-strong: rgba(79, 70, 229, 0.2);
     
-    --accent-cyan: #0ea5e9;
+    --accent-cyan: #3b82f6;
     --accent-purple: #8b5cf6;
     --accent-blue: #2563eb;
     --accent-pink: #db2777;
@@ -43,18 +43,18 @@
     --text-primary: #0d0d0d;
     --text-secondary: #374151;
     --text-muted: #6b7280;
-    --text-accent: #10a37f;
+    --text-accent: #4f46e5;
     
     /* Gradient definitions */
-    --gradient-primary: linear-gradient(135deg, #10a37f, #0ea5e9);
-    --gradient-card: linear-gradient(135deg, rgba(16, 163, 127, 0.03), rgba(14, 165, 233, 0.03));
-    --gradient-border: linear-gradient(135deg, rgba(16, 163, 127, 0.2), rgba(14, 165, 233, 0.2));
+    --gradient-primary: linear-gradient(135deg, #4f46e5, #3b82f6);
+    --gradient-card: linear-gradient(135deg, rgba(79, 70, 229, 0.03), rgba(59, 130, 246, 0.03));
+    --gradient-border: linear-gradient(135deg, rgba(79, 70, 229, 0.2), rgba(59, 130, 246, 0.2));
     --gradient-bg: none;
     
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
     --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.04);
     --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.05), 0 8px 10px -6px rgba(0, 0, 0, 0.05);
-    --shadow-glow: 0 0 15px rgba(16, 163, 127, 0.12);
+    --shadow-glow: 0 0 15px rgba(79, 70, 229, 0.12);
     
     --font-heading: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     --font-body: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -461,7 +461,7 @@ body {
 .session-item.active {
     background: var(--bg-card);
     border-color: var(--border-glow);
-    box-shadow: inset 0 0 0 1px rgba(0, 224, 180, 0.08);
+    box-shadow: inset 0 0 0 1px rgba(79, 70, 229, 0.08);
 }
 
 .session-title {
@@ -519,7 +519,7 @@ body {
     border-radius: 50%;
     background: var(--primary);
     animation: breathe 2s ease-in-out infinite;
-    box-shadow: 0 0 8px rgba(0, 224, 180, 0.5);
+    box-shadow: 0 0 8px rgba(79, 70, 229, 0.5);
 }
 
 .ai-status-text {
@@ -1098,7 +1098,7 @@ body {
 .badge.ai-badge {
     background: var(--primary-glow);
     color: var(--primary);
-    border-color: rgba(0, 224, 180, 0.2);
+    border-color: rgba(79, 70, 229, 0.2);
 }
 
 /* Output & Correction Cards */
@@ -1176,7 +1176,7 @@ body {
 
 .form-input:focus:not(:disabled) {
     border-color: var(--border-glow);
-    box-shadow: 0 0 0 2px rgba(0, 224, 180, 0.1);
+    box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.1);
 }
 
 .form-input:disabled {

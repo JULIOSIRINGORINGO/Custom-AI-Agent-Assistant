@@ -1,6 +1,27 @@
 'use client';
 import { useState, useEffect } from 'react';
 
+function renderMarkdown(text: string) {
+  if (!text) return null;
+  const parts: React.ReactNode[] = [];
+  const boldRegex = /\*\*(.+?)\*\*/g;
+  let lastIndex = 0;
+  let match;
+
+  while ((match = boldRegex.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    parts.push(<strong key={`b-${match.index}`}>{match[1]}</strong>);
+    lastIndex = match.index + match[0].length;
+  }
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+  if (parts.length === 0) return text;
+  return parts;
+}
+
 type ParserOutput = {
   brand?: string;
   brand_source?: string;
@@ -20,60 +41,6 @@ type ParserOutput = {
   ai_insight?: string | null;
 };
 
-function ConfidenceGauge({ value, level }: { value: number; level: string }) {
-  const pct = Math.round(value * 100);
-  const radius = 40;
-  const circumference = 2 * Math.PI * radius;
-  const offset = circumference - (value * circumference);
-
-  return (
-    <div className="confidence-gauge-container">
-      <div className="confidence-gauge">
-        <svg width="100" height="100" viewBox="0 0 100 100">
-          <circle className="confidence-gauge-bg" cx="50" cy="50" r={radius} />
-          <circle
-            className={`confidence-gauge-fill ${level}`}
-            cx="50" cy="50" r={radius}
-            strokeDasharray={circumference}
-            strokeDashoffset={offset}
-            style={{ animation: 'confGaugeAnim 1.2s ease forwards' }}
-          />
-        </svg>
-        <div className="confidence-gauge-text">
-          <span className="confidence-gauge-value">{pct}%</span>
-          <span className="confidence-gauge-label">Confidence</span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function ConfidenceBreakdown({ confidence }: { confidence: NonNullable<ParserOutput['ml_confidence']> }) {
-  const items = [
-    { label: 'Parser', value: confidence.parser, cls: 'parser' },
-    { label: 'Classifier', value: confidence.classifier, cls: 'classifier' },
-    { label: 'Brand', value: confidence.brand, cls: 'brand' },
-    { label: 'Akurasi', value: confidence.accuracy_factor, cls: 'accuracy' },
-  ];
-
-  return (
-    <div className="confidence-breakdown">
-      <div className="confidence-breakdown-title">Confidence Breakdown</div>
-      {items.map((item, i) => (
-        <div key={i} className="breakdown-item">
-          <span className="breakdown-label">{item.label}</span>
-          <div className="breakdown-bar-bg">
-            <div
-              className={`breakdown-bar-fill ${item.cls}`}
-              style={{ width: `${Math.round(item.value * 100)}%` }}
-            />
-          </div>
-          <span className="breakdown-value">{Math.round(item.value * 100)}%</span>
-        </div>
-      ))}
-    </div>
-  );
-}
 
 export default function CanvasDrawer({
   isOpen,
@@ -202,10 +169,7 @@ export default function CanvasDrawer({
           </div>
         ) : (
           <div className="canvas-active-content">
-            {/* Confidence Gauge */}
-            {mlConf && (
-              <ConfidenceGauge value={mlConf.overall} level={mlConf.level} />
-            )}
+
 
             {/* Badges */}
             <div className="badge-row">
@@ -229,7 +193,7 @@ export default function CanvasDrawer({
                   <line x1="12" y1="16" x2="12" y2="12" />
                   <line x1="12" y1="8" x2="12.01" y2="8" />
                 </svg>
-                <span>{outputData.ai_insight}</span>
+                <span>{renderMarkdown(outputData.ai_insight)}</span>
               </div>
             )}
 
@@ -248,10 +212,7 @@ export default function CanvasDrawer({
               <pre className="monospace-text">{outputData.plain_text}</pre>
             </div>
 
-            {/* Confidence Breakdown */}
-            {mlConf && (
-              <ConfidenceBreakdown confidence={mlConf} />
-            )}
+
 
             {/* Correction Card */}
             <div className="correction-card">

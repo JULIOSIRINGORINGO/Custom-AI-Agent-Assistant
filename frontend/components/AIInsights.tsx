@@ -63,16 +63,18 @@ export default function AIInsights({ isOpen, onClose }: { isOpen: boolean; onClo
           </div>
         ) : stats ? (
           <>
-            {/* Accuracy Rate */}
+            {/* Accuracy Rate (Moved from Sidebar) */}
             <div className="insight-card">
-              <div className="insight-card-title">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><circle cx="12" cy="12" r="10" /><polyline points="12 6 12 12 16 14" /></svg>
-                Akurasi Model
+              <div className="insight-card-title" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+                <span className="status-dot" style={{ display: 'inline-block', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: '#10b981', boxShadow: '0 0 8px #10b981' }} />
+                AI Engine Active
               </div>
               <div className="insight-big-number">{stats.accuracy_percentage}%</div>
-              <div className="insight-sub-text">{stats.status}</div>
-              <div className="status-badge">
-                <span className="status-dot" />
+              <div className="insight-sub-text">Akurasi Model ({stats.status})</div>
+              <div className="ai-accuracy-bar" style={{ width: '100%', height: '6px', marginTop: '6px' }}>
+                <div className="ai-accuracy-fill" style={{ width: `${stats.accuracy_percentage}%` }} />
+              </div>
+              <div className="status-badge" style={{ marginTop: '12px' }}>
                 Engine v{stats.engine_version}
               </div>
             </div>
