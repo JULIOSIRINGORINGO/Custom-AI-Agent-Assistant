@@ -3,7 +3,9 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 from models import Base, DictionaryTerm
 
-DATABASE_URL = "sqlite:///./garment_assistant.db"
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+db_path = os.path.join(BASE_DIR, "arunika.db")
+DATABASE_URL = f"sqlite:///{db_path}"
 
 engine = create_engine(
     DATABASE_URL, connect_args={"check_same_thread": False}
@@ -32,6 +34,13 @@ def init_db():
                 conn.commit()
             if "classifier_result" not in existing_cols:
                 conn.execute(text("ALTER TABLE canvas_outputs ADD COLUMN classifier_result TEXT"))
+                conn.commit()
+
+    if "sessions" in inspector.get_table_names():
+        existing_cols = [c["name"] for c in inspector.get_columns("sessions")]
+        with engine.connect() as conn:
+            if "user_id" not in existing_cols:
+                conn.execute(text("ALTER TABLE sessions ADD COLUMN user_id INTEGER REFERENCES users(id)"))
                 conn.commit()
     
     db = SessionLocal()

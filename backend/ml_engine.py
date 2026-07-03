@@ -476,26 +476,48 @@ class MLEngine:
         else:
             return f"✅ Koreksi tersimpan."
 
-    def generate_ai_insight(self, product_type: str, color: str, brand: str) -> Optional[str]:
+    def generate_ai_insight(self, product_type: str, color: str, brand: str, db_session=None, user_id=None) -> Optional[str]:
         """Generate contextual AI insight about the current prediction."""
-        total_preds = self.metrics_tracker.total_predictions
+        # Prefer per-user count if db_session is available
+        if db_session is not None:
+            from models import CanvasOutput, Session as DbSession
+            try:
+                if user_id is not None:
+                    user_preds = (
+                        db_session.query(CanvasOutput)
+                        .join(DbSession, CanvasOutput.session_id == DbSession.id)
+                        .filter(DbSession.user_id == user_id)
+                        .count()
+                    )
+                else:
+                    # Guest: count only canvases with no user (guest sessions)
+                    user_preds = (
+                        db_session.query(CanvasOutput)
+                        .join(DbSession, CanvasOutput.session_id == DbSession.id)
+                        .filter(DbSession.user_id.is_(None))
+                        .count()
+                    )
+                total_preds = user_preds
+            except Exception:
+                total_preds = self.metrics_tracker.total_predictions
+        else:
+            total_preds = self.metrics_tracker.total_predictions
 
         if total_preds == 0:
-            return "Ini adalah prediksi pertama saya. Saya akan terus belajar dari setiap interaksi baru Anda!"
-
-        acc = self.metrics_tracker.accuracy_percentage
+            return "Ini adalah prediksi pertama saya untuk Anda. Saya akan terus belajar dari setiap interaksi baru Anda!"
 
         # Get brand popularity
         top_brands = self.brand_predictor.get_top_brands(product_type, color, 1)
         if top_brands and top_brands[0]["brand"] == brand:
             popularity = top_brands[0]["score"]
             return (
-                f"Berdasarkan analisis {total_preds} riwayat pesanan, "
+                f"Berdasarkan analisis {total_preds} riwayat pesanan Anda, "
                 f"merek **{brand}** adalah pilihan terpopuler ({popularity}%) "
                 f"untuk pakaian warna {color}."
             )
 
         return (
-            f"Saya telah mempelajari {total_preds} riwayat pesanan garment "
+            f"Saya telah mempelajari {total_preds} riwayat pesanan garment Anda "
             f"untuk mengoptimalkan akurasi pencatatan berikutnya."
         )
+

@@ -1,0 +1,5 @@
+FROM D:\AI-CHATBOARD\backend\models\arunika-model-q4_k_m.gguf
+TEMPLATE """{{ .System }}<|im_start|>user
+{{ .Prompt }}<|im_end|>
+<|im_start|>assistant
+"""

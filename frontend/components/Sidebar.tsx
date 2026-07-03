@@ -18,7 +18,7 @@ export default function Sidebar({
   toggleSidebar,
   onOpenInsights,
   isLoggedIn,
-  onLogin,
+  userProfile,
   onLogout
 }: {
   isCollapsed: boolean;
@@ -29,7 +29,7 @@ export default function Sidebar({
   toggleSidebar?: () => void;
   onOpenInsights?: () => void;
   isLoggedIn?: boolean;
-  onLogin?: () => void;
+  userProfile?: { name: string; email: string; picture?: string } | null;
   onLogout?: () => void;
 }) {
 
@@ -37,7 +37,13 @@ export default function Sidebar({
     <aside className={`sidebar ${isCollapsed ? 'collapsed' : ''}`} style={{ height: '100vh' }}>
       <div className="header-sidebar">
         <div className="hide-on-collapse sidebar-logo">
-          <span className="sidebar-logo-icon">A</span>
+          <span className="sidebar-logo-icon">
+            <svg width="18" height="18" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M16 4L6 28H12L14 22H18L20 28H26L16 4Z" fill="#ffffff" />
+              <circle cx="16" cy="10" r="2" fill="#ffffff" opacity="0.9" />
+              <path d="M10 26L16 6L22 26" stroke="#ffffff" strokeWidth="0.5" opacity="0.3" fill="none" />
+            </svg>
+          </span>
           Arunika
         </div>
         <button className="sidebar-toggle-btn" onClick={toggleSidebar} aria-label="Toggle Sidebar">
@@ -84,7 +90,7 @@ export default function Sidebar({
       
       {isLoggedIn && (
         <>
-          <div className="sidebar-section-title">Riwayat Pesanan</div>
+          <div className="sidebar-section-title">Riwayat pesan</div>
           <ul className="session-list">
             {sessions.length === 0 ? (
               <li className="loading-placeholder">Belum ada riwayat</li>
@@ -108,13 +114,17 @@ export default function Sidebar({
       )}
 
       <div className="sidebar-bottom">
-        {isLoggedIn ? (
+        {isLoggedIn && userProfile ? (
           <div className="sidebar-profile-card">
             <div className="profile-info">
-              <div className="profile-avatar">A</div>
+              {userProfile.picture ? (
+                <img src={userProfile.picture} alt="Avatar" className="profile-avatar" style={{ borderRadius: '50%', width: '32px', height: '32px', marginRight: '8px' }} />
+              ) : (
+                <div className="profile-avatar">{userProfile.name ? userProfile.name[0].toUpperCase() : 'U'}</div>
+              )}
               <div className="profile-details">
-                <span className="profile-name">Admin</span>
-                <span className="profile-role">Admin Utama</span>
+                <span className="profile-name">{userProfile.name || 'Pengguna'}</span>
+                <span className="profile-role" style={{ fontSize: '10px', opacity: 0.7 }}>{userProfile.email}</span>
               </div>
             </div>
             <button className="logout-btn" onClick={onLogout} title="Keluar">
@@ -126,13 +136,14 @@ export default function Sidebar({
             </button>
           </div>
         ) : (
-          !isCollapsed && (
-            <div className="login-promo-card">
-              <h3>Personalisasi rekap Anda</h3>
-              <p>Masuk log untuk melihat riwayat pesanan tersimpan, serta mengakses analisis dan data kanvas secara lengkap.</p>
-              <button className="login-promo-btn" onClick={onLogin}>Masuk</button>
-            </div>
-          )
+          <div 
+            className={`login-promo-card ${isCollapsed ? 'hidden' : ''}`} 
+            style={{ display: isCollapsed ? 'none' : 'flex', flexDirection: 'column', gap: '8px' }}
+          >
+            <h3>Personalisasi rekap Anda</h3>
+            <p>Masuk log untuk melihat riwayat pesan tersimpan, serta mengakses analisis dan data kanvas secara lengkap.</p>
+            <div id="google-signin-btn" style={{ marginTop: '8px', display: 'flex', justifyContent: 'center' }}></div>
+          </div>
         )}
       </div>
 

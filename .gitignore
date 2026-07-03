@@ -20,3 +20,7 @@ Thumbs.db
 .vscode/
 .idea/
 *.env
+
+# Large Files & Uploads
+backend/models/*.gguf
+backend/uploads/

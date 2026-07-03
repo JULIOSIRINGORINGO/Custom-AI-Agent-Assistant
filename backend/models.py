@@ -8,6 +8,7 @@ class Session(Base):
     __tablename__ = "sessions"
 
     id = Column(Integer, primary_key=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     title = Column(String, nullable=False)
     total_qty = Column(Integer, default=0)
     created_at = Column(DateTime, default=datetime.utcnow)
@@ -15,6 +16,20 @@ class Session(Base):
 
     messages = relationship("ChatMessage", back_populates="session", cascade="all, delete-orphan")
     canvas_outputs = relationship("CanvasOutput", back_populates="session", cascade="all, delete-orphan")
+    user = relationship("User", back_populates="sessions")
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    google_id = Column(String, unique=True, nullable=False)
+    email = Column(String, unique=True, nullable=False)
+    name = Column(String, nullable=True)
+    picture = Column(String, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+    sessions = relationship("Session", back_populates="user", cascade="all, delete-orphan")
 
 
 class ChatMessage(Base):
@@ -112,3 +127,19 @@ class MLMetrics(Base):
     accuracy_rate = Column(Float, default=1.0)
     details_json = Column(Text, nullable=True)  # JSON for additional breakdowns
     created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class AIMemory(Base):
+    """
+    Stores high-quality Q&A pairs from cloud AI (Gemini/OpenRouter) responses.
+    Used as few-shot context examples to teach local Ollama LLM
+    how to respond in the same style without requiring fine-tuning.
+    """
+    __tablename__ = "ai_memories"
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+    user_query = Column(Text, nullable=False)
+    ai_response = Column(Text, nullable=False)
+    source_model = Column(String(50), nullable=True)  # 'gemini', 'openrouter', etc.
+    created_at = Column(DateTime, default=datetime.utcnow)
+
