@@ -14,7 +14,10 @@ type Message = {
 };
 
 function renderMarkdown(text: string, isStreaming: boolean = false) {
-  if (!text) {
+  // Hide internal action and suggestion tags from the UI
+  const cleanedText = text ? text.replace(/\[UPDATE_ORDER:\s*.*?\]/gi, '').replace(/\[SUGGESTIONS:\s*.*?\]/gi, '').trim() : '';
+
+  if (!cleanedText) {
     if (isStreaming) {
       return (
         <div className="typing-indicator">
@@ -281,7 +284,8 @@ export default function Chatbox({
   };
 
   const handleCopyMessage = (content: string, index: number) => {
-    navigator.clipboard.writeText(content);
+    const cleaned = content ? content.replace(/\[UPDATE_ORDER:\s*.*?\]/gi, '').replace(/\[SUGGESTIONS:\s*.*?\]/gi, '').trim() : '';
+    navigator.clipboard.writeText(cleaned);
     setCopiedMsgIdx(index);
     setTimeout(() => setCopiedMsgIdx(null), 2000);
   };

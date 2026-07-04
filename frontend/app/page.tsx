@@ -329,6 +329,18 @@ export default function Home() {
                     });
                   }
                   
+                  if (parsed.cleaned_text !== undefined) {
+                    accumulatedContent = parsed.cleaned_text;
+                    setMessages((prev) => {
+                      if (prev.length === 0) return prev;
+                      const last = prev[prev.length - 1];
+                      if (last.sender === 'assistant') {
+                        return [...prev.slice(0, -1), { ...last, content: accumulatedContent }];
+                      }
+                      return prev;
+                    });
+                  }
+                  
                   if (parsed.canvas) {
                     finalCanvas = parsed.canvas;
                   }

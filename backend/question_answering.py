@@ -125,7 +125,7 @@ def call_ollama_local(system_prompt: str, few_shot_examples: List[Dict[str, str]
                     "num_predict": 512
                 }
             },
-            timeout=20
+            timeout=60
         )
         if response.status_code == 200:
             data = response.json()
@@ -149,6 +149,10 @@ def save_ai_memory(db_session, user_query: str, ai_response: str, source_model: 
     try:
         # Skip saving if the query is too short or response is empty
         if len(user_query.strip()) < 5 or not ai_response.strip():
+            return
+
+        # Do not save error or system warning responses to memory
+        if "⚠️" in ai_response or "tidak dikonfigurasi" in ai_response.lower() or "error" in ai_response.lower():
             return
 
         # Check if a similar query already exists in memory
@@ -348,6 +352,62 @@ def update_session_order(session_id: int, brand: Optional[str] = None, color: Op
         db.close()
 
 
+def parse_and_execute_update_tag(text: str, session_id: int, db_session) -> str:
+    """
+    Parses [UPDATE_ORDER: brand="...", color="...", sizes=[...]] tag from text,
+    executes update_session_order, and returns the cleaned text.
+    """
+    if not text:
+        return text
+        
+    import re
+    import ast
+    import json
+    
+    # Pattern to match the content of the tag anywhere in the text
+    pattern = r"\[UPDATE_ORDER:\s*(.*?)\s*\]"
+    match = re.search(pattern, text, re.IGNORECASE | re.DOTALL)
+    if not match:
+        return text
+        
+    params_str = match.group(1)
+    brand_val = None
+    color_val = None
+    sizes_val = None
+    
+    brand_match = re.search(r'brand\s*=\s*[\'"](.*?)[\'"]', params_str, re.IGNORECASE)
+    if brand_match:
+        brand_val = brand_match.group(1).strip()
+        
+    color_match = re.search(r'color\s*=\s*[\'"](.*?)[\'"]', params_str, re.IGNORECASE)
+    if color_match:
+        color_val = color_match.group(1).strip()
+        
+    sizes_match = re.search(r'sizes\s*=\s*(\[.*?\])', params_str, re.IGNORECASE)
+    if sizes_match:
+        try:
+            # Try parsing with ast.literal_eval first (more lenient with Python/unquoted keys)
+            sizes_val = ast.literal_eval(sizes_match.group(1))
+        except Exception:
+            try:
+                # Replace single quotes with double quotes for valid JSON
+                json_str = sizes_match.group(1).replace("'", '"')
+                sizes_val = json.loads(json_str)
+            except Exception as e:
+                print(f"Error parsing sizes list in tag: {e}")
+            
+    # Execute update
+    if brand_val or color_val or sizes_val is not None:
+        try:
+            update_session_order(session_id, brand=brand_val, color=color_val, sizes=sizes_val)
+        except Exception as e:
+            print(f"Error executing update_session_order from tag: {e}")
+            
+    # Remove tag from text globally while preserving suggestions
+    cleaned_text = re.sub(r"\[UPDATE_ORDER:\s*.*?\s*\]", "", text, flags=re.IGNORECASE | re.DOTALL).strip()
+    return cleaned_text
+
+
 def is_querying_restricted_stats(raw_text: str) -> bool:
     raw_upper = raw_text.upper().strip()
     restricted_keywords = [
@@ -446,6 +506,14 @@ Anda bisa menyarankan 1 hingga 3 tombol pilihan cepat (suggestions) di akhir bal
   * **JANGAN munculkan saran setiap saat.** Jika pengguna hanya bertanya hal sederhana yang jawabannya sudah lengkap dan selesai (misal: "Berapa total pesanan?" -> "Total pesanan adalah 18 pcs"), maka **JANGAN** menyertakan tag saran ini sama sekali.
   * Opsi saran harus singkat (1-4 kata saja).
 
+=== ATURAN KOREKSI KANVAS (WAJIB) ===
+Jika pengguna meminta Anda untuk mengubah merek, warna, atau rincian ukuran pesanan berjalan di Kanvas (misal: "ganti warnanya jadi merah", "ubah merek jadi Gildan", "tambah ukuran L sebanyak 5 pcs"), Anda wajib memicu perubahan tersebut dengan cara menambahkan tag tindakan berikut di baris paling akhir balasan Anda:
+`[UPDATE_ORDER: brand="MEREK_BARU", color="WARNA_BARU", sizes=[{{"size": "UKURAN", "qty": JUMLAH}}]]`
+- Isi parameter yang ingin diubah saja.
+- Contoh jika pengguna ingin mengubah warna menjadi merah: `[UPDATE_ORDER: color="RED"]`
+- Contoh jika pengguna ingin mengubah merek menjadi Gildan: `[UPDATE_ORDER: brand="GILDAN"]`
+- Contoh jika pengguna ingin mengganti/menambah rincian ukuran: `[UPDATE_ORDER: sizes=[{{"size": "M", "qty": 10}}, {{"size": "L", "qty": 5}}]]`
+
 === RIWAYAT PERCAKAPAN SINGKAT ===
 {history_text}
 
@@ -469,10 +537,35 @@ async def chat_stream_generator(
     Asynchronous generator yielding dict tokens and ending with updated canvas outputs
     and quick reply suggestions. Supports tool calling dynamically.
     """
+    offline_mode = os.getenv("OFFLINE_MODE", "False").strip().lower() == "true"
+    if offline_mode:
+        print("OFFLINE_MODE is active. Directing to offline fallbacks in streaming QA.")
+        system_prompt = _build_system_prompt(raw_text, db_session, session_id, current_user)
+        # Try Ollama (Local LLM)
+        if system_prompt:
+            try:
+                few_shot_examples = get_few_shot_context(db_session, max_examples=3)
+                reply = call_ollama_local(system_prompt, few_shot_examples or [])
+                if reply:
+                    yield {"token": reply, "source_model": "ollama"}
+                    return
+            except Exception as olle:
+                print(f"Ollama Fallback stream error: {olle}")
+        # Final Local Rule-Based QA
+        try:
+            reply = answer_question_local(raw_text, db_session, session_id, current_user)
+            if reply:
+                yield {"token": reply, "source_model": "rule_based"}
+                return
+        except Exception as le:
+            print(f"Local QA Fallback stream error: {le}")
+        yield {"token": "⚠️ Maaf Kak, asisten sedang sibuk atau offline saat ini. Silakan coba kirim pesan kembali beberapa saat lagi!", "source_model": "none"}
+        return
+
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key or not api_key.strip():
-        yield {"token": "⚠️ GEMINI_API_KEY tidak dikonfigurasi di backend."}
-        return
+        raise ValueError("GEMINI_API_KEY is not configured in .env.")
+
 
     try:
         # Initialize Client
@@ -586,10 +679,10 @@ async def chat_stream_generator(
             )
             for chunk in response_stream:
                 if chunk.text:
-                    yield {"token": chunk.text}
+                    yield {"token": chunk.text, "source_model": "gemini"}
         else:
             # Just stream the text of the first call since it's already generated
-            yield {"token": response.text or ""}
+            yield {"token": response.text or "", "source_model": "gemini"}
 
     except Exception as e:
         print(f"Gemini Streaming Error: {e}. Attempting chat stream fallbacks...")
@@ -603,7 +696,7 @@ async def chat_stream_generator(
                 reply = call_openrouter_fallback(system_prompt)
                 if reply:
                     save_ai_memory(db_session, raw_text, reply, "openrouter")
-                    yield {"token": reply}
+                    yield {"token": reply, "source_model": "openrouter"}
                     return
             except Exception as ore:
                 print(f"OpenRouter Fallback stream error: {ore}")
@@ -614,7 +707,7 @@ async def chat_stream_generator(
                 few_shot_examples = get_few_shot_context(db_session, max_examples=3)
                 reply = call_ollama_local(system_prompt, few_shot_examples or [])
                 if reply:
-                    yield {"token": reply}
+                    yield {"token": reply, "source_model": "ollama"}
                     return
             except Exception as olle:
                 print(f"Ollama Fallback stream error: {olle}")
@@ -623,13 +716,13 @@ async def chat_stream_generator(
         try:
             reply = answer_question_local(raw_text, db_session, session_id, current_user)
             if reply:
-                yield {"token": reply}
+                yield {"token": reply, "source_model": "rule_based"}
                 return
         except Exception as le:
             print(f"Local QA Fallback stream error: {le}")
 
         # If everything fails, show a clean, friendly message
-        yield {"token": "⚠️ Maaf Kak, asisten sedang sibuk atau offline saat ini. Silakan coba kirim pesan kembali beberapa saat lagi!"}
+        yield {"token": "⚠️ Maaf Kak, asisten sedang sibuk atau offline saat ini. Silakan coba kirim pesan kembali beberapa saat lagi!", "source_model": "none"}
 
 
 def answer_question(raw_text: str, db_session, session_id: Optional[int] = None, current_user: Optional[Any] = None) -> Optional[str]:
@@ -648,9 +741,14 @@ def answer_question(raw_text: str, db_session, session_id: Optional[int] = None,
         return None
 
     # Check for API keys
-    api_key = os.getenv("GEMINI_API_KEY")
-    openrouter_api_key = os.getenv("OPENROUTER_API_KEY")
-    has_cloud_api = (api_key and api_key.strip()) or (openrouter_api_key and openrouter_api_key.strip())
+    offline_mode = os.getenv("OFFLINE_MODE", "False").strip().lower() == "true"
+    if offline_mode:
+        has_cloud_api = False
+    else:
+        api_key = os.getenv("GEMINI_API_KEY")
+        openrouter_api_key = os.getenv("OPENROUTER_API_KEY")
+        has_cloud_api = (api_key and api_key.strip()) or (openrouter_api_key and openrouter_api_key.strip())
+
 
     system_prompt = _build_system_prompt(raw_text, db_session, session_id, current_user)
 
